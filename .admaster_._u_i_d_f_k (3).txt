@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Studio — Card & Video Maker</title>
+<style>
+:root{--bg:#0c1020;--panel:#151b30;--panel2:#1c2440;--line:#303a5b;--pink:#ff5fa2;--gold:#ffc96b;--text:#f7f7fb;--muted:#aab2ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#25264b 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:17px 20px;border-bottom:1px solid #29314d;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0c1020dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:1.2px;font-size:18px}.brand span{color:var(--pink)}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button,.filebtn,select,input[type=color]{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 12px;font-weight:650;font-size:12px;cursor:pointer}button:hover,.filebtn:hover{border-color:var(--pink)}button.primary{background:linear-gradient(135deg,#ff5fa2,#b44cff);border:0;color:white}button.gold{background:linear-gradient(135deg,#ffc96b,#e88a43);border:0;color:#241608}button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1400px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(270px,330px) minmax(300px,1fr) minmax(240px,290px);gap:16px;align-items:start}
+.panel{background:linear-gradient(160deg,#171e34,#11172a);border:1px solid #2a3452;border-radius:16px;padding:15px;box-shadow:0 14px 35px #0003}.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#ff9cc5;margin:0 0 13px}.section{padding:12px 0;border-top:1px solid #29314d}.section:first-of-type{border-top:0;padding-top:0}.label{font-size:11px;color:var(--muted);display:block;margin:0 0 6px}.field{width:100%;margin-bottom:9px}input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#0d1427;color:white;outline:none}input[type=range]{width:100%;accent-color:var(--pink)}input[type=color]{width:100%;height:39px;padding:4px}
+.row{display:flex;gap:8px}.row>*{min-width:0;flex:1}.btnrow{display:flex;gap:7px;flex-wrap:wrap}.btnrow button{flex:1}.tiny{font-size:10px;color:var(--muted);line-height:1.5}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px}.canvas-wrap{width:min(100%,540px);background:#080b16;border:1px solid #313b5c;border-radius:18px;padding:12px;box-shadow:0 20px 55px #0006}.canvas-head{display:flex;justify-content:space-between;align-items:center;margin:0 3px 10px;font-size:12px;color:var(--muted)}canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#f8d9e7}.hint{font-size:11px;color:var(--muted);text-align:center}.tabs{display:flex;gap:7px;margin-bottom:12px}.tabs button{flex:1}.tabs button.active{background:#ff5fa2;color:white;border-color:#ff5fa2}.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.theme{height:72px;border-radius:10px;border:2px solid transparent;display:flex;align-items:end;padding:8px;font-size:11px;font-weight:800;text-shadow:0 1px 5px #000;cursor:pointer}.theme.selected{border-color:white}.sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sticker-grid button{font-size:21px;padding:8px 2px}.status{font-size:11px;color:#9fe4bd;min-height:15px;margin-top:8px}.video-note{background:#241d3b;border:1px solid #554071;border-radius:10px;padding:10px;font-size:11px;color:#d8c8f6;line-height:1.5;margin-bottom:10px}
+@media(max-width:950px){main{grid-template-columns:1fr 1fr}.stage{grid-column:1/-1;grid-row:1}.left{grid-column:1}.right{grid-column:2}}
+@media(max-width:620px){header{padding:13px}.actions button{padding:9px;font-size:11px}main{display:flex;flex-direction:column;padding:10px}.stage{order:0;width:100%}.left{order:1;width:100%}.right{order:2;width:100%}.canvas-wrap{padding:7px}.panel{width:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">🎂 BIRTHDAY <span>STUDIO</span></div><div class="sub">Create a card. Make a magical birthday video.</div></div>
+ <div class="actions"><button id="undoBtn">↶ Undo</button><button id="redoBtn">↷ Redo</button><button id="pngBtn" class="gold">⬇ Download PNG</button><button id="videoBtn" class="primary">▶ Make Video</button></div>
+</header>
+<main>
+ <aside class="panel left">
+  <h2>✦ Design your card</h2>
+  <div class="section">
+   <label class="label">Birthday person's name</label><input id="nameInput" class="field" type="text" value="Happy Birthday!" maxlength="45">
+   <div class="row"><div><label class="label">Text color</label><input id="textColor" type="color" value="#ffffff"></div><div><label class="label">Font</label><select id="fontSelect"><option>Georgia</option><option>Arial</option><option>Trebuchet MS</option><option>Courier New</option><option>Impact</option></select></div></div>
+   <label class="label">Text size</label><input id="textSize" type="range" min="28" max="110" value="66">
+   <div class="btnrow"><button id="addName">＋ Add name</button><button id="addMessage">＋ Add wishes</button></div>
+  </div>
+  <div class="section">
+   <label class="label">Add your photo</label><label class="filebtn" style="display:block;text-align:center">📷 Choose photo<input id="photoInput" type="file" accept="image/*" hidden></label>
+   <p class="tiny">Tap an item on the card, then drag it to move. Use the controls on the right to resize or delete it.</p>
+  </div>
+  <div class="section">
+   <label class="label">Card background</label><input id="bgColor" type="color" value="#d94e87">
+   <label class="label" style="margin-top:9px">Background style</label>
+   <select id="bgStyle"><option value="gradient">Soft gradient</option><option value="solid">Solid color</option><option value="night">Starry night</option><option value="confetti">Confetti party</option></select>
+  </div>
+  <div class="section">
+   <label class="label">Stickers & decorations</label>
+   <div class="sticker-grid" id="stickers">
+    <button data-s="🎈">🎈</button><button data-s="🎉">🎉</button><button data-s="🎂">🎂</button><button data-s="🎁">🎁</button>
+    <button data-s="💖">💖</button><button data-s="✨">✨</button><button data-s="🌸">🌸</button><button data-s="🦋">🦋</button>
+   </div>
+  </div>
+  <div class="section">
+   <label class="label">Ready-made themes</label>
+   <div class="theme-grid" id="themes">
+    <div class="theme selected" data-bg="#d94e87" style="background:linear-gradient(135deg,#f58bb6,#8c2e78)">Pink Dream</div>
+    <div class="theme" data-bg="#244b91" style="background:linear-gradient(135deg,#69c5ff,#17245f)">Royal Blue</div>
+    <div class="theme" data-bg="#a87935" style="background:linear-gradient(135deg,#f6d77c,#684019)">Gold Luxury</div>
+    <div class="theme" data-bg="#25213f" style="background:linear-gradient(135deg,#48416e,#0c1020)">Midnight</div>
+   </div>
+  </div>
+ </aside>
+ <section class="stage">
+  <div class="canvas-wrap">
+   <div class="canvas-head"><span>LIVE CARD PREVIEW</span><span>Portrait · 3:4</span></div>
+   <canvas id="card" width="900" height="1200"></canvas>
+  </div>
+  <div class="hint">Select any text, photo or sticker on the card to edit its position.</div>
+ </section>
+ <aside class="panel right">
+  <h2>⚙ Selected item</h2>
+  <div id="emptySelection" class="tiny">Select an item on your card to see its settings.</div>
+  <div id="objectControls" hidden>
+   <label class="label">Size</label><input id="objSize" type="range" min="25" max="250" value="100">
+   <label class="label">Rotation</label><input id="objRotate" type="range" min="-180" max="180" value="0">
+   <label class="label">Text / sticker color</label><input id="objColor" type="color" value="#ffffff">
+   <div class="btnrow" style="margin-top:12px"><button id="frontBtn">Bring forward</button><button id="deleteBtn">Delete</button></div>
+  </div>
+  <div class="section">
+   <h2>🎬 Birthday video</h2>
+   <div class="video-note">Your video starts with a wrapped gift, opens into your card, then balloons and confetti float across the screen.</div>
+   <label class="label">Video length</label>
+   <select id="videoLength"><option value="8">8 seconds</option><option value="12" selected>12 seconds</option><option value="15">15 seconds</option></select>
+   <button id="videoBtn2" class="primary" style="width:100%">▶ Create birthday video</button>
+   <div class="status" id="status"></div>
+   <p class="tiny">Video exports as WebM where supported by your browser. You can share the downloaded video from your phone.</p>
+  </div>
+  <div class="section">
+   <h2>💡 Quick tips</h2>
+   <p class="tiny">• Drag items anywhere on the card.<br>• Add more than one photo or message.<br>• Download a PNG for a still card.<br>• Video is created from your current design.</p>
+  </div>
+ </aside>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('card'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let objects=[],selected=null,bg='#d94e87',style='gradient',history=[],redoStack=[],drag=null;
+const W=900,H=1200;
+function snapshot(){history.push(JSON.stringify({objects:objects.map(o=>({...o})),bg,style}));if(history.length>35)history.shift();redoStack=[];updateHistory()}
+function restore(s){let d=JSON.parse(s);objects=d.objects;bg=d.bg;style=d.style;selected=null;render();syncControls();updateHistory()}
+function updateHistory(){$('undoBtn').disabled=!history.length;$('redoBtn').disabled=!redoStack.length}
+function add(o){snapshot();objects.push(o);selected=objects[objects.length-1];render();syncControls()}
+function gradient(){let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,lighten(bg,.42));g.addColorStop(.55,bg);g.addColorStop(1,darken(bg,.45));return g}
+function hexRgb(hex){let n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function lighten(h,a){let c=hexRgb(h).map(v=>Math.round(v+(255-v)*a));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function darken(h,a){let c=hexRgb(h).map(v=>Math.round(v*(1-a)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawBg(){if(style==='solid'){ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)}else{ctx.fillStyle=gradient();ctx.fillRect(0,0,W,H)}
+ if(style==='night'){for(let i=0;i<95;i++){let x=(i*137)%W,y=(i*223)%H;ctx.fillStyle=`rgba(255,255,255,${.25+(i%5)*.12})`;ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.fill()}}
+ if(style==='confetti'){for(let i=0;i<110;i++){ctx.save();ctx.translate((i*97)%W,(i*173)%H);ctx.rotate(i*.7);ctx.fillStyle=['#ffe28a','#fff','#ff9dc9','#9ce8ff'][i%4];ctx.globalAlpha=.75;ctx.fillRect(-4,-12,8,24);ctx.restore()}}
+}
+function drawFrame(){ctx.save();ctx.strokeStyle='rgba(255,244,211,.9)';ctx.lineWidth=7;rounded(28,28,W-56,H-56,35);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;rounded(48,48,W-96,H-96,25);ctx.stroke();ctx.restore()}
+function drawDecor(){ctx.textAlign='center';ctx.font='45px Georgia';ctx.fillStyle='#fff4d7';ctx.fillText('✦  ✧  ✦',W/2,130);ctx.font='28px Arial';ctx.fillText('A LITTLE CELEBRATION FOR YOU',W/2,190);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(175,220);ctx.lineTo(725,220);ctx.stroke()}
+function drawObject(o,handles=false){ctx.save();ctx.translate(o.x,o.y);ctx.rotate((o.rot||0)*Math.PI/180);
+ if(o.type==='text'){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${o.weight||'700'} ${o.size}px "${o.font||'Georgia'}"`;ctx.fillStyle=o.color||'#fff';ctx.shadowColor='#3b1238';ctx.shadowBlur=10;ctx.fillText(o.text,0,0)}
+ else if(o.type==='sticker'){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${o.size}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;ctx.fillText(o.text,0,0)}
+ else if(o.type==='image'&&o.img){let r=o.size/100,w=260*r,h=300*r;ctx.shadowColor='#32152b';ctx.shadowBlur=24;ctx.fillStyle='#fff';rounded(-w/2-10,-h/2-10,w+20,h+20,18);ctx.fill();ctx.save();rounded(-w/2,-h/2,w,h,12);ctx.clip();ctx.drawImage(o.img,-w/2,-h/2,w,h);ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=5;rounded(-w/2-7,-h/2-7,w+14,h+14,16);ctx.stroke()}
+ if(handles&&selected===o){ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([10,8]);let b=o.type==='image'?{w:280*o.size/100,h:320*o.size/100}:{w:Math.max(110,(o.text||'').length*(o.size||50)*.56),h:(o.size||50)*1.5};ctx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);ctx.setLineDash([])}
+ ctx.restore()}
+function render(){ctx.clearRect(0,0,W,H);drawBg();drawFrame();drawDecor();objects.forEach(o=>drawObject(o,true));ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='22px Georgia';ctx.fillText('WISHING YOU JOY, LOVE & MAGIC',W/2,1080);ctx.font='18px Arial';ctx.fillText('MAKE A WISH ✨',W/2,1125)}
+function syncControls(){let has=!!selected;$('emptySelection').hidden=has;$('objectControls').hidden=!has;if(has){$('objSize').value=selected.size||60;$('objRotate').value=selected.rot||0;$('objColor').value=selected.color||'#ffffff'}}
+function coords(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function hit(o,p){let dx=p.x-o.x,dy=p.y-o.y,a=-(o.rot||0)*Math.PI/180,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);if(o.type==='image'){let w=290*o.size/100,h=330*o.size/100;return Math.abs(x)<w/2&&Math.abs(y)<h/2}let w=Math.max(90,(o.text||'').length*(o.size||50)*.65),h=(o.size||50)*1.6;return Math.abs(x)<w/2&&Math.abs(y)<h/2}
+canvas.addEventListener('pointerdown',e=>{let p=coords(e);selected=[...objects].reverse().find(o=>hit(o,p))||null;if(selected){drag={x:p.x-selected.x,y:p.y-selected.y};canvas.setPointerCapture(e.pointerId)}render();syncControls()});
+canvas.addEventListener('pointermove',e=>{if(!drag||!selected)return;let p=coords(e);selected.x=p.x-drag.x;selected.y=p.y-drag.y;render()});
+canvas.addEventListener('pointerup',()=>{if(drag){snapshot();drag=null}});
+$('addName').onclick=()=>add({type:'text',text:$('nameInput').value||'Happy Birthday!',x:450,y:490,size:+$('textSize').value,color:$('textColor').value,font:$('fontSelect').value,rot:0});
+$('addMessage').onclick=()=>add({type:'text',text:'May all your dreams come true!',x:450,y:690,size:40,color:'#fff4d7',font:'Georgia',rot:0,weight:'500'});
+$('nameInput').addEventListener('change',()=>{if(selected?.type==='text'){snapshot();selected.text=$('nameInput').value;render()}});
+$('photoInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f),img=new Image();img.onload=()=>{add({type:'image',img,x:450,y:820,size:100,rot:0});URL.revokeObjectURL(url)};img.src=url;e.target.value=''};
+$('stickers').onclick=e=>{let b=e.target.closest('button');if(b)add({type:'sticker',text:b.dataset.s,x:450,y:580,size:85,rot:0,color:'#fff'})};
+$('bgColor').oninput=e=>{bg=e.target.value;render()};$('bgColor').onchange=()=>snapshot();
+$('bgStyle').onchange=e=>{snapshot();style=e.target.value;render()};
+$('themes').onclick=e=>{let t=e.target.closest('.theme');if(!t)return;snapshot();bg=t.dataset.bg;$('bgColor').value=bg;document.querySelectorAll('.theme').forEach(x=>x.classList.toggle('selected',x===t));render()};
+$('objSize').oninput=e=>{if(selected){selected.size=+e.target.value;render()}};$('objSize').onchange=()=>snapshot();
+$('objRotate').oninput=e=>{if(selected){selected.rot=+e.target.value;render()}};$('objRotate').onchange=()=>snapshot();
+$('objColor').oninput=e=>{if(selected&&selected.type!=='image'){selected.color=e.target.value;render()}};$('objColor').onchange=()=>snapshot();
+$('deleteBtn').onclick=()=>{if(selected){snapshot();objects=objects.filter(o=>o!==selected);selected=null;render();syncControls()}};
+$('frontBtn').onclick=()=>{if(selected){snapshot();objects=objects.filter(o=>o!==selected);objects.push(selected);render()}};
+$('undoBtn').onclick=()=>{if(history.length){redoStack.push(JSON.stringify({objects,bg,style}));restore(history.pop())}};
+$('redoBtn').onclick=()=>{if(redoStack.length){history.push(JSON.stringify({objects,bg,style}));restore(redoStack.pop())}};
+$('pngBtn').onclick=()=>{render();let a=document.createElement('a');a.download='birthday-card.png';a.href=canvas.toDataURL('image/png');a.click()};
+function drawGiftFrame(t,base){ctx.clearRect(0,0,W,H);ctx.fillStyle='#17102b';ctx.fillRect(0,0,W,H);for(let i=0;i<70;i++){let x=(i*131)%W,y=(i*197)%H;ctx.fillStyle=`rgba(255,220,160,${.25+(i%4)*.13})`;ctx.beginPath();ctx.arc(x,y,2+i%3,0,Math.PI*2);ctx.fill()}ctx.textAlign='center';ctx.fillStyle='#ffe7b0';ctx.font='bold 48px Georgia';ctx.fillText('A SURPRISE FOR YOU',450,210);let scale=1+Math.sin(t*5)*.025;ctx.save();ctx.translate(450,640);ctx.scale(scale,scale);ctx.fillStyle='#d92d75';ctx.fillRect(-190,-130,380,280);ctx.fillStyle='#ffcf68';ctx.fillRect(-28,-130,56,280);ctx.fillRect(-190,-20,380,55);ctx.fillStyle='#f35b98';ctx.beginPath();ctx.ellipse(-70,-155,95,50,-.5,0,Math.PI*2);ctx.ellipse(70,-155,95,50,.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffcf68';ctx.fillRect(-18,-220,36,120);ctx.restore();ctx.fillStyle='#fff';ctx.font='28px Arial';ctx.fillText('Tap into the celebration…',450,940)}
+function drawVideoFrame(t,duration,cardCanvas){let phase=t/duration;ctx.clearRect(0,0,W,H);if(phase<.30){drawGiftFrame(t,cardCanvas);return}
+ let open=Math.min(1,(phase-.30)/.16),flip=Math.max(.08,Math.abs(Math.cos((1-open)*Math.PI/2)));ctx.fillStyle='#130f26';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(450,600);ctx.scale(flip,1);ctx.drawImage(cardCanvas,-450,-600,W,H);ctx.restore();
+ // celebration particles and balloons
+ if(phase>.48){let strength=Math.min(1,(phase-.48)*3);for(let i=0;i<18;i++){let x=(i*157+Math.sin(t*2+i)*45)%W,y=(H-(t*115+i*91)%1450);let colors=['#ff6ba8','#ffd36e','#8ee6ff','#c6a0ff'];ctx.fillStyle=colors[i%4];ctx.beginPath();ctx.ellipse(x,y,25*strength,34*strength,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(x,y+32*strength);ctx.quadraticCurveTo(x+15,y+65*strength,x,y+95*strength);ctx.stroke()}
+ for(let i=0;i<85;i++){let x=(i*83+t*45)%W,y=(i*137+t*120)%H;ctx.save();ctx.translate(x,y);ctx.rotate(t+i);ctx.fillStyle=['#ffe17a','#ff83b9','#a5efff','#fff'][i%4];ctx.fillRect(-5,-9,10,18);ctx.restore()}}
+ if(phase>.55){ctx.fillStyle='rgba(255,255,255,.92)';ctx.textAlign='center';ctx.font='bold 32px Georgia';ctx.shadowColor='#6c1a68';ctx.shadowBlur=12;ctx.fillText('🎉  HAPPY BIRTHDAY!  🎉',450,1150);ctx.shadowBlur=0}
+}
+async function makeVideo(){let status=$('status');status.textContent='Preparing your birthday video…';$('videoBtn').disabled=$('videoBtn2').disabled=true;try{render();let duration=+$('videoLength').value;let stream=canvas.captureStream(30);let mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('This browser does not support video recording. Try Chrome.');let recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000}),chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};let stopped=new Promise(resolve=>recorder.onstop=resolve);recorder.start();let start=performance.now();function frame(now){let t=(now-start)/1000;drawVideoFrame(t,duration,card);status.textContent='Creating video: '+Math.min(100,Math.round(t/duration*100))+'%';if(t<duration)requestAnimationFrame(frame);else recorder.stop()}requestAnimationFrame(frame);await stopped;stream.getTracks().forEach(x=>x.stop());let blob=new Blob(chunks,{type:mime});let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='birthday-surprise.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Your birthday video is ready! 🎉'}catch(err){status.textContent=err.message||'Could not create video in this browser.'}finally{$('videoBtn').disabled=$('videoBtn2').disabled=false;render()}}
+$('videoBtn').onclick=makeVideo;$('videoBtn2').onclick=makeVideo;
+add({type:'text',text:'YOUR SPECIAL DAY',x:450,y:430,size:65,color:'#fff7e8',font:'Georgia',rot:0});
+add({type:'text',text:'Wishing you endless happiness!',x:450,y:570,size:35,color:'#fff4d7',font:'Georgia',rot:0,weight:'500'});
+render();syncControls();updateHistory();
+})();
+</script>
+</body>
+</html>
